@@ -95,6 +95,8 @@ window.addEventListener('load',function(){setTimeout(g,3500);});})();
     document.querySelectorAll('a[href^="tel:"]').forEach(function(link) {
       link.addEventListener('click', function() {
         gtag('event', 'click_call', { event_category: 'engagement', event_label: link.getAttribute('href') });
+        // Compteur sans cookie (sinelec-api) : GA ne compte pas les visiteurs qui n'ont pas accepté les cookies
+        try { var dc = JSON.stringify({ page: location.pathname, mobile: /Mobi|Android|iPhone/i.test(navigator.userAgent), referrer: document.referrer, emplacement: link.closest('.sticky-call') ? 'sticky' : link.closest('header') ? 'entete' : link.closest('footer') ? 'pied' : 'page' }); var uc = 'https://sinelec-api-production.up.railway.app/api/clic-appel'; if (navigator.sendBeacon) navigator.sendBeacon(uc, dc); else fetch(uc, { method: 'POST', body: dc, keepalive: true, mode: 'no-cors' }); } catch (ec) {}
       });
     });
     document.querySelectorAll('a[href^="https://wa.me"]').forEach(function(link) {

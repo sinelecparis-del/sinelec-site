@@ -33,6 +33,8 @@ window.addEventListener('load',function(){setTimeout(g,3500);});})();
     document.querySelectorAll('a[href^="tel:"]').forEach(function(link) {
       link.addEventListener('click', function() {
         gtag('event', 'click_call', { event_category: 'engagement', event_label: link.getAttribute('href') });
+        // Compteur sans cookie (sinelec-api) : GA ne compte pas les visiteurs qui n'ont pas accepté les cookies
+        try { var dc = JSON.stringify({ page: location.pathname, mobile: /Mobi|Android|iPhone/i.test(navigator.userAgent), referrer: document.referrer, emplacement: link.closest('.sticky-call') ? 'sticky' : link.closest('header') ? 'entete' : link.closest('footer') ? 'pied' : 'page' }); var uc = 'https://sinelec-api-production.up.railway.app/api/clic-appel'; if (navigator.sendBeacon) navigator.sendBeacon(uc, dc); else fetch(uc, { method: 'POST', body: dc, keepalive: true, mode: 'no-cors' }); } catch (ec) {}
       });
     });
     document.querySelectorAll('a[href^="https://wa.me"]').forEach(function(link) {
@@ -107,6 +109,7 @@ window.addEventListener('load',function(){setTimeout(g,3500);});})();
     <h3>5. Cookies et mesure d'audience</h3>
     <p>Ce site utilise Google Analytics pour comprendre comment il est utilisé (pages consultées, provenance des visiteurs). Ces cookies ne sont déposés qu'avec votre accord, donné via le bandeau affiché en bas de page. Vous pouvez refuser ou changer d'avis à tout moment en effaçant les données de navigation de votre appareil pour ce site, ce qui réaffichera le bandeau.</p>
     <p>Google Analytics étant un service américain, les données anonymisées de navigation peuvent être traitées aux États-Unis, dans le cadre des clauses contractuelles types encadrant les transferts de données hors Union européenne.</p>
+    <p>Indépendamment de Google Analytics, lorsque vous appuyez sur un bouton « Appeler », nous comptons cet appui de façon anonyme, sans cookie : seuls la page, l'heure, le type d'appareil (mobile ou ordinateur), l'emplacement du bouton et le nom du site d'où vous venez (par exemple google.com) sont enregistrés. Aucune adresse IP, aucun identifiant et aucun numéro de téléphone ne sont conservés. Ces statistiques servent uniquement à SINELEC à savoir quelles pages génèrent des appels, et sont supprimées au bout de 25 mois.</p>
 
     <h3>6. Qui a accès à vos données</h3>
     <p>Vos données sont hébergées via Supabase (base de données) et ne sont accessibles qu'à SINELEC. Aucune donnée n'est vendue, louée ou partagée avec des tiers à des fins commerciales.</p>
