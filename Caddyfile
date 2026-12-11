@@ -35,6 +35,10 @@
 	# Redirection 301 : /index.html -> / (fix duplicate content Search Console)
 	redir /index.html / 301
 
+	# Redirection 301 : ancienne page de l'ancien site (/nos-tarifs) -> page des tarifs actuelle (evite un 404)
+	redir /nos-tarifs /prix-electricien-paris.html 301
+	redir /nos-tarifs/ /prix-electricien-paris.html 301
+
 	# Security headers
 	header {
 		X-XSS-Protection "1; mode=block"
