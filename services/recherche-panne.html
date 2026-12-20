@@ -298,6 +298,99 @@ window.addEventListener('load',function(){setTimeout(g,3500);});})();
   </div>
 </section>
 
+<section id="devis-etapes">
+  <div class="wrap">
+    <div class="steps-card" id="stepsCard">
+      <div class="steps-prog"><i class="on"></i><i></i><i></i></div>
+      <div class="steps-s on" id="st1"><h2>Votre devis en 2 minutes</h2><p class="steps-q">Qu'est-ce qu'il vous faut ?</p>
+        <button type="button" class="steps-ch" data-v="Panne ou dépannage" data-n="2">Une panne, un dépannage</button>
+        <button type="button" class="steps-ch" data-v="Tableau électrique" data-n="2">Tableau électrique</button>
+        <button type="button" class="steps-ch" data-v="Prises, interrupteurs, éclairage" data-n="2">Prises, interrupteurs, éclairage</button>
+        <button type="button" class="steps-ch" data-v="Mise aux normes" data-n="2">Mise aux normes</button>
+        <button type="button" class="steps-ch" data-v="Autre" data-n="2">Autre chose</button></div>
+      <div class="steps-s" id="st2"><h2>C'est pour quand ?</h2>
+        <button type="button" class="steps-ch" data-u="Maintenant, urgent" data-n="3">Maintenant, c'est urgent</button>
+        <button type="button" class="steps-ch" data-u="Aujourd'hui ou demain" data-n="3">Aujourd'hui ou demain</button>
+        <button type="button" class="steps-ch" data-u="Cette semaine" data-n="3">Cette semaine</button>
+        <button type="button" class="steps-ch" data-u="Pas pressé" data-n="3">Pas pressé, je compare</button>
+        <button type="button" class="steps-back" data-n="1">← Retour</button></div>
+      <div class="steps-s" id="st3"><h2>Où vous rappeler ?</h2>
+        <form id="stepsForm">
+          <input type="text" name="nom" placeholder="Votre nom *" required autocomplete="name" aria-label="Votre nom (obligatoire)">
+          <input type="tel" name="telephone" placeholder="Téléphone *" required autocomplete="tel" aria-label="Téléphone (obligatoire)">
+          <input type="email" name="email" placeholder="Email *" required autocomplete="email" aria-label="Email (obligatoire)">
+          <input type="text" name="code_postal" placeholder="Code postal *" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" aria-label="Code postal (obligatoire)">
+          <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;"><label>Ne pas remplir<input type="text" name="site_web" tabindex="-1" autocomplete="off"></label></div>
+          <button type="submit" class="steps-go" id="stepsGo">Recevoir mon devis gratuit</button>
+          <p class="steps-note">Prix confirmé par téléphone avant tout déplacement. Vos informations servent uniquement à vous recontacter.</p>
+        </form>
+        <button type="button" class="steps-back" data-n="2">← Retour</button></div>
+    </div>
+  </div>
+</section>
+<style>
+.steps-card{max-width:460px;margin:0 auto;background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 14px rgba(0,0,0,.08);position:relative}
+.steps-prog{display:flex;gap:6px;margin-bottom:14px}.steps-prog i{flex:1;height:5px;border-radius:3px;background:#e5e0d5}.steps-prog i.on{background:#C9A84C}
+.steps-card h2{font-size:21px;margin:0 0 12px}.steps-q{margin:0 0 10px;font-weight:600}
+.steps-s{display:none}.steps-s.on{display:block}
+.steps-ch{display:block;width:100%;text-align:left;padding:15px;margin:0 0 9px;border:1.5px solid #d9d3c4;border-radius:10px;background:#fff;font-size:16px;font-weight:600;cursor:pointer;color:inherit}
+.steps-ch:active{background:#f4ecd2;border-color:#C9A84C}
+.steps-back{background:none;border:0;color:#6b6b6b;font-size:14px;margin-top:6px;cursor:pointer}
+#stepsForm input[type=text],#stepsForm input[type=tel],#stepsForm input[type=email]{display:block;width:100%;box-sizing:border-box;padding:14px;margin:0 0 9px;border:1.5px solid #d9d3c4;border-radius:10px;font-size:16px}
+.steps-go{width:100%;padding:16px;border:0;border-radius:10px;background:#C9A84C;color:#14100A;font-weight:700;font-size:16px;cursor:pointer}
+.steps-go:disabled{opacity:.7;cursor:progress}
+.steps-note{font-size:13px;color:#666;margin:8px 0 0}
+</style>
+<script>
+(function(){
+  var besoin='',urgence='',t0=Date.now(),token='';
+  fetch('https://sinelec-api-production.up.railway.app/api/lead-site/token').then(function(r){return r.json();}).then(function(d){token=d.token;}).catch(function(){});
+  var card=document.getElementById('stepsCard');
+  function show(n){
+    card.querySelectorAll('.steps-s').forEach(function(e){e.classList.remove('on');});
+    document.getElementById('st'+n).classList.add('on');
+    card.querySelectorAll('.steps-prog i').forEach(function(e,i){e.classList.toggle('on',i<n);});
+  }
+  card.querySelectorAll('[data-n]').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(b.dataset.v) besoin=b.dataset.v;
+      if(b.dataset.u) urgence=b.dataset.u;
+      show(+b.dataset.n);
+    });
+  });
+  var form=document.getElementById('stepsForm');
+  form.addEventListener('submit',async function(e){
+    e.preventDefault();
+    var done='<div style="text-align:center;padding:20px 0;"><div style="font-size:40px;margin-bottom:12px;">✅</div><h2>Demande envoyée !</h2><p>Je vous rappelle très vite pour confirmer le prix.</p></div>';
+    if((form.site_web&&form.site_web.value)||(Date.now()-t0<3000)){card.innerHTML=done;return;}
+    var btn=document.getElementById('stepsGo'),old=btn.textContent;
+    btn.textContent='Envoi en cours...';btn.disabled=true;
+    var urgent=urgence==='Maintenant, urgent';
+    var payload={
+      nom:form.nom.value,telephone:form.telephone.value,email:form.email.value,
+      adresse:form.code_postal.value,
+      description:'Besoin : '+besoin+' | Délai : '+urgence+' (devis en étapes)',
+      type_demande:urgent?'depannage':'devis',
+      page_origine:window.location.pathname,canal:null,
+      referrer:document.referrer||null,url_arrivee:window.location.href
+    };
+    try{
+      var res=await fetch('https://sinelec-api-production.up.railway.app/api/lead-site',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(Object.assign({},payload,{token:token||'',site_web:(form.site_web&&form.site_web.value)||''}))
+      });
+      if(res.ok){
+        if(typeof gtag==='function'){gtag('event','generate_lead',{event_category:'conversion',event_label:payload.type_demande+'_etapes'});}
+        card.innerHTML=done;
+      }else{throw new Error('Erreur envoi');}
+    }catch(err){
+      btn.textContent=old;btn.disabled=false;
+      alert("Erreur d'envoi. Merci d'appeler directement le 07 87 38 86 22.");
+    }
+  });
+})();
+</script>
+
 <section>
   <div class="wrap">
     <div class="cta-band">
