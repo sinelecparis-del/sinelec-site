@@ -39,6 +39,11 @@
 	redir /nos-tarifs /prix-electricien-paris.html 301
 	redir /nos-tarifs/ /prix-electricien-paris.html 301
 
+	# Redirection 301 : ancienne adresse de la page chantier (nom du client retire) + anciennes photos
+	redir /blog/chantier-galeries-lafayette.html /blog/chantier-grand-magasin-paris.html 301
+	@oldphotos path_regexp lafa ^/galeries-lafayette-(.*)$
+	redir @oldphotos /grand-magasin-{re.lafa.1} 301
+
 	# Security headers
 	header {
 		X-XSS-Protection "1; mode=block"
